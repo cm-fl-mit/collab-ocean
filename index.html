@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync or Swim - Ocean Canvas</title>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌊 Sync or Swim 🐠</h1>
+            <p class="subtitle">Collaborative Ocean Canvas</p>
+            <div class="stats">
+                <span id="pixel-count">0 pixels</span>
+                <span class="separator">•</span>
+                <span id="user-count">1 swimmer</span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <!-- Color Palette -->
+            <div class="color-palette">
+                <button class="color-btn active" data-color="#001F3F" style="background: #001F3F" title="Deep Ocean"></button>
+                <button class="color-btn" data-color="#0074B7" style="background: #0074B7" title="Ocean Blue"></button>
+                <button class="color-btn" data-color="#00A8E8" style="background: #00A8E8" title="Bright Water"></button>
+                <button class="color-btn" data-color="#00D9FF" style="background: #00D9FF" title="Shallow Water"></button>
+                <button class="color-btn" data-color="#7FCDCD" style="background: #7FCDCD" title="Sea Foam"></button>
+                <button class="color-btn" data-color="#FF6B6B" style="background: #FF6B6B" title="Coral"></button>
+                <button class="color-btn" data-color="#FFD93D" style="background: #FFD93D" title="Sunlight"></button>
+                <button class="color-btn" data-color="#6BCB77" style="background: #6BCB77" title="Seaweed"></button>
+                <button class="color-btn" data-color="#4D96FF" style="background: #4D96FF" title="Tropical"></button>
+                <button class="color-btn" data-color="#FFA500" style="background: #FFA500" title="Clownfish"></button>
+                <button class="color-btn" data-color="#9B59B6" style="background: #9B59B6" title="Sea Urchin"></button>
+                <button class="color-btn" data-color="#FFFFFF" style="background: #FFFFFF" title="Bubble"></button>
+            </div>
+
+            <!-- Brush Size -->
+            <div class="brush-controls">
+                <label>Brush: </label>
+                <button class="brush-btn active" data-size="1">•</button>
+                <button class="brush-btn" data-size="2">●</button>
+                <button class="brush-btn" data-size="4">⬤</button>
+            </div>
+
+            <!-- Stamps -->
+            <div class="stamp-controls">
+                <button class="stamp-btn" data-stamp="">✏️ Draw</button>
+                <button class="stamp-btn" data-stamp="🐠">🐠</button>
+                <button class="stamp-btn" data-stamp="🐟">🐟</button>
+                <button class="stamp-btn" data-stamp="🦈">🦈</button>
+                <button class="stamp-btn" data-stamp="🐙">🐙</button>
+                <button class="stamp-btn" data-stamp="🦀">🦀</button>
+                <button class="stamp-btn" data-stamp="🐚">🐚</button>
+                <button class="stamp-btn" data-stamp="⭐">⭐</button>
+                <button class="stamp-btn" data-stamp="🫧">🫧</button>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-controls">
+                <button id="clear-btn" class="action-btn">🗑️ Clear My Pixels</button>
+                <button id="download-btn" class="action-btn">📸 Download</button>
+            </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+            <div id="cursors"></div>
+        </div>
+
+        <!-- Connection Status -->
+        <div id="connection-status" class="connection-status">
+            <span class="status-indicator"></span>
+            <span class="status-text">Connecting...</span>
+        </div>
+    </div>
+
+    <!-- Setup Modal -->
+    <div id="setup-modal" class="modal">
+        <div class="modal-content">
+            <h2>🚀 Setup Your Ocean</h2>
+            <p>Paste your Firebase configuration below:</p>
+            <textarea id="config-input" placeholder="Paste your Firebase config object here...
+Example:
+{
+  apiKey: '...',
+  authDomain: '...',
+  databaseURL: '...',
+  projectId: '...'
+}"></textarea>
+            <button id="connect-btn">Dive In! 🏊‍♀️</button>
+            <p class="help-text">
+                Need help? Check the setup guide or use the demo mode.
+                <br><br>
+                <button id="demo-btn">Use Demo Mode</button>
+            </p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
