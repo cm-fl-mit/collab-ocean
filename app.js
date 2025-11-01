@@ -8,15 +8,16 @@ const PIXEL_SIZE = 10; // Size of each "pixel" block
 const GRID_WIDTH = CANVAS_WIDTH / PIXEL_SIZE;
 const GRID_HEIGHT = CANVAS_HEIGHT / PIXEL_SIZE;
 
-// Demo Firebase config (you can provide a public demo database)
-const DEMO_CONFIG = {
-    apiKey: "AIzaSyBxR9UqKvQ3T-DEMO-CONFIG",
-    authDomain: "ocean-canvas-demo.firebaseapp.com",
-    databaseURL: "https://ocean-canvas-demo.firebaseio.com",
-    projectId: "ocean-canvas-demo",
-    storageBucket: "ocean-canvas-demo.appspot.com",
-    messagingSenderId: "123456789",
-    appId: "1:123456789:web:abcdef"
+// TODO: REPLACE THIS WITH YOUR FIREBASE CONFIG
+// Get this from Firebase Console → Project Settings → Your Apps → Firebase SDK snippet
+const firebaseConfig = {
+    apiKey: "AIzaSyB84iXj47vSjJ2G6iDMYPf0Ew0vbb3wxxQ",
+    authDomain: "ocean-canvas.firebaseapp.com",
+    databaseURL: "https://ocean-canvas-default-rtdb.firebaseio.com",
+    projectId: "ocean-canvas",
+    storageBucket: "ocean-canvas.firebasestorage.app",
+    messagingSenderId: "223695928427",
+    appId: "1:223695928427:web:671c732c8c20e8144bc52e"
 };
 
 // Global variables
@@ -34,80 +35,39 @@ let myPixels = new Set();
 window.addEventListener('DOMContentLoaded', () => {
     setupCanvas();
     setupControls();
-    checkForSavedConfig();
+    initializeFirebase();
 });
 
-// Check if there's a saved config or show setup modal
-function checkForSavedConfig() {
-    const savedConfig = localStorage.getItem('firebaseConfig');
-    if (savedConfig) {
-        try {
-            const config = JSON.parse(savedConfig);
-            initializeFirebase(config);
-        } catch (e) {
-            showSetupModal();
-        }
-    } else {
-        showSetupModal();
-    }
-}
-
-// Show the setup modal
-function showSetupModal() {
-    const modal = document.getElementById('setup-modal');
-    modal.classList.add('show');
-    
-    // Connect button
-    document.getElementById('connect-btn').addEventListener('click', () => {
-        const configText = document.getElementById('config-input').value.trim();
-        if (configText) {
-            try {
-                // Try to parse the config (handle both JSON and JS object format)
-                let config;
-                if (configText.startsWith('{')) {
-                    // Evaluate as JavaScript object (be careful with this in production!)
-                    config = eval('(' + configText + ')');
-                } else {
-                    config = JSON.parse(configText);
-                }
-                
-                localStorage.setItem('firebaseConfig', JSON.stringify(config));
-                initializeFirebase(config);
-                modal.classList.remove('show');
-            } catch (e) {
-                alert('Invalid configuration. Please check your Firebase config and try again.');
-            }
-        }
-    });
-    
-    // Demo button
-    document.getElementById('demo-btn').addEventListener('click', () => {
-        // Note: For workshop, replace DEMO_CONFIG with a real public Firebase project
-        alert('Demo mode requires a public Firebase project. Please follow the setup guide to create your own!');
-        // Uncomment below if you have a real demo project:
-        // initializeFirebase(DEMO_CONFIG);
-        // modal.classList.remove('show');
-    });
-}
-
 // Initialize Firebase
-function initializeFirebase(config) {
+function initializeFirebase() {
     try {
-        firebase.initializeApp(config);
+        // Initialize Firebase with the config
+        firebase.initializeApp(firebaseConfig);
         database = firebase.database();
         userId = generateUserId();
         
-        setupRealtimeListeners();
-        setupPresence();
-        updateConnectionStatus('connected');
-        
-        // Load existing pixels
-        loadExistingPixels();
+        // Test the connection
+        database.ref('.info/connected').once('value').then((snapshot) => {
+            console.log('Firebase connection successful!');
+            setupRealtimeListeners();
+            setupPresence();
+            setupConnectionMonitoring();
+            updateConnectionStatus('connected');
+            loadExistingPixels();
+        }).catch((error) => {
+            console.error('Firebase connection failed:', error);
+            if (error.code === 'PERMISSION_DENIED') {
+                alert('⚠️ Permission denied!\n\nPlease make sure your Firebase Realtime Database is in test mode.\n\nGo to Firebase Console → Realtime Database → Rules and set both ".read" and ".write" to true');
+            } else if (error.message.includes('databaseURL')) {
+                alert('⚠️ Database URL issue!\n\nMake sure you have:\n1. Created a Realtime Database (not Firestore)\n2. Included the databaseURL in your config');
+            } else {
+                alert('⚠️ Failed to connect to Firebase!\n\nError: ' + error.message + '\n\nCheck the browser console for details.');
+            }
+        });
         
     } catch (error) {
         console.error('Firebase initialization error:', error);
-        alert('Failed to connect to Firebase. Please check your configuration.');
-        showSetupModal();
+        alert('⚠️ Firebase initialization failed!\n\nPlease check your configuration in app.js\n\nError: ' + error.message);
     }
 }
 
@@ -453,11 +413,13 @@ function generateUserId() {
     return 'user_' + Math.random().toString(36).substr(2, 9);
 }
 
-// Firebase connection state
-firebase.database().ref('.info/connected').on('value', (snapshot) => {
-    if (snapshot.val() === true) {
-        updateConnectionStatus('connected');
-    } else {
-        updateConnectionStatus('disconnected');
-    }
-});
+// Setup Firebase connection monitoring (called after successful initialization)
+function setupConnectionMonitoring() {
+    firebase.database().ref('.info/connected').on('value', (snapshot) => {
+        if (snapshot.val() === true) {
+            updateConnectionStatus('connected');
+        } else {
+            updateConnectionStatus('disconnected');
+        }
+    });
+}
